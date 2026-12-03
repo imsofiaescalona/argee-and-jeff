@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ivory:#fbf8f2; --white:#fffdf9; --blush:#e7c6c3; --blush-d:#c99a98; --sage:#a7b598; --sage-d:#7d8e70;
+  --ivory:#fbf8f2; --white:#fffdf9; --blush:#d8bcc8; --blush-d:#a67b8f; --sage:#a7b598; --sage-d:#7d8e70;
   --ever:#2e4537; --ever-d:#1f3127; --champ:#c9ab7c; --champ-l:#e7d6b6; --ink:#2f352f; --muted:#7c7a72;
   --ease:cubic-bezier(.22,.7,.18,1);
 }
@@ -20,7 +20,7 @@ img{display:block;max-width:100%}
 .script{font-family:'Great Vibes',cursive;font-weight:400;line-height:1.25}
 .pf{font-family:'Cormorant Garamond',serif}
 .kick{font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:.38em;line-height:1.6;text-transform:uppercase;color:var(--sage-d)}
-.ph{background:rgba(231,198,195,.28);border-bottom:1px dashed var(--blush-d);padding:0 .15em;border-radius:2px}
+.ph{background:rgba(216,188,200,.28);border-bottom:1px dashed var(--blush-d);padding:0 .15em;border-radius:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mono{width:64px;height:64px;border-radius:50%;filter:drop-shadow(0 6px 10px rgba(80,60,30,.25))}
 .rule{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto;color:var(--champ)}
@@ -398,6 +398,17 @@ footer{padding-top:calc(var(--fade) + 40px);
 .meal-opts input:checked+span{background:var(--ever);border-color:var(--ever);color:var(--white)}
 .meal-opts input:focus-visible+span{outline:2px solid var(--champ);outline-offset:2px}
 .meal-row.missing .meal-opts span{border-color:#c98a86}
+/* phones: photo band behind the invitation card fills its space and fades softly into the card */
+@media (max-width:860px), (pointer:coarse){
+  #announce .band{height:auto;aspect-ratio:3/4;max-height:88svh;min-height:62svh}
+  #announce .band .ph-img{inset:0;transform:none!important;background-position:center 45%}
+  #announce .band::after{background:linear-gradient(180deg,var(--ivory) 0%,rgba(251,248,242,0) 12%,rgba(251,248,242,0) 70%,rgba(251,248,242,.7) 88%,var(--ivory) 100%)}
+  #announce .float{margin-top:-14svh}
+  [data-par]{transform:none!important}
+  #date .bgimg,#rsvp .bgimg{inset:0}
+  .dress .im{inset:0}
+  .dcard .pic div{inset:0}
+}
 </style>
 </head>
 <body class="locked">
@@ -405,7 +416,7 @@ footer{padding-top:calc(var(--fade) + 40px);
 <canvas id="dust"></canvas>
 
 <!-- ============ MUSIC (file: audio/song.mp3) ============ -->
-<audio id="music" src="audio/song.mp3" loop preload="auto"></audio>
+<audio id="music" loop preload="auto" playsinline><source src="audio/song.m4a" type="audio/mp4"><source src="audio/song.mp3" type="audio/mpeg"></audio>
 <button id="musicBtn" type="button" aria-label="Pause music">♪</button>
 
 <!-- ============ ENVELOPE ============ -->
@@ -664,8 +675,8 @@ const INVITE = {
   ],
   dressTitle: "Cocktail Attire",
   dressCode: "Indoor country club celebration",
-  dressNote: "Guests are welcome to wear soft winter tones: ivory, blush, sage or evergreen.",
-  palette: ["#fbf8f2","#e7c6c3","#a7b598","#2e4537","#c9ab7c"],
+  dressNote: "Guests are welcome to wear soft winter tones: ivory, mauve, sage or evergreen.",
+  palette: ["#fbf8f2","#d8bcc8","#a7b598","#2e4537","#c9ab7c"],
   faq: [
     ["Parking","Parking is available and free at Balcones Country Club, 8600 Balcones Club Drive, Austin, TX 78750. Just follow the signs when you arrive."],
     ["Accommodation","Balcones Country Club is in northwest Austin, with plenty of hotels nearby in the Arboretum and Domain areas, about 15 minutes away."],
@@ -737,7 +748,7 @@ function size(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;cv.style.w
 size(); addEventListener('resize',size);
 const R=(a,b)=>a+Math.random()*(b-a);
 function mk(kind,x,y,burst){const p={kind,x:x??R(0,W),y:y??R(-20,H),r:R(.6,2.2)*DPR,vx:R(-.15,.15)*DPR,vy:R(-.25,.12)*DPR,ph:R(0,6.28),tw:R(.01,.03),rot:R(0,6.28),life:1};
-  if(kind==='petal'){p.r=R(4,7)*DPR;p.vy=R(.4,.9)*DPR;p.c=Math.random()<.6?'236,203,200':'252,247,240';}
+  if(kind==='petal'){p.r=R(4,7)*DPR;p.vy=R(.4,.9)*DPR;p.c=Math.random()<.6?'214,186,200':'252,247,240';}
   if(burst){const a=R(0,6.28),s=R(1.5,6)*DPR;p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s-2*DPR;p.burst=1}
   return p}
 const DUST=innerWidth<700?16:24;
@@ -798,14 +809,15 @@ document.getElementById('seal').addEventListener('click',()=>{tryMusic();openEnv
 const music=document.getElementById('music'), musicBtn=document.getElementById('musicBtn');
 let musicStarted=false;
 function fadeIn(){
-  if(music.volume!==0){ musicStarted=true; musicBtn.classList.add('show'); return; }   // iPhone: volume is controlled by the phone
   musicStarted=true; musicBtn.classList.add('show');
-  let v=0; const fade=setInterval(()=>{ v=Math.min(.6,v+.03); music.volume=v; if(v>=.6) clearInterval(fade); },150);
+  if(music.volume>=.99) return;                       // iPhone: volume is fixed by the phone
+  let v=music.volume; const fade=setInterval(()=>{ v=Math.min(.6,v+.02); music.volume=v; if(v>=.6) clearInterval(fade); },120);
 }
 function tryMusic(){
   if(musicStarted) return;
+  try{ music.volume=0.05; }catch(e){}            // start quiet (ignored on iPhone)
   const p=music.play();                       // must run inside the tap itself for iPhone/Safari
-  if(p&&p.then) p.then(()=>{ if(!musicStarted){ music.volume=0; fadeIn(); stopListening(); } }).catch(()=>{});
+  if(p&&p.then) p.then(()=>{ if(!musicStarted){ fadeIn(); stopListening(); } }).catch(()=>{});
 }
 const START_EVENTS=['click','touchend','keydown'];   // iPhone only allows sound on click/touchend, not touchstart
 function stopListening(){ START_EVENTS.forEach(ev=>removeEventListener(ev,tryMusic,true)); }
@@ -839,7 +851,8 @@ function startObservers(){
   const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{threshold:.35});
   document.querySelectorAll('main section').forEach(s=>so.observe(s));
 }
-const pars=[...document.querySelectorAll('[data-par]')];
+const NO_PAR=matchMedia('(max-width:860px), (pointer:coarse)').matches;
+const pars=NO_PAR?[]:[...document.querySelectorAll('[data-par]')];
 const heroPhoto=document.querySelector('#hero .frame .photo'), heroTxt=document.querySelector('#hero .txt');
 let ticking=false;
 function onScroll(){
