@@ -400,10 +400,10 @@ footer{padding-top:calc(var(--fade) + 40px);
 .meal-row.missing .meal-opts span{border-color:#c98a86}
 /* phones: photo band behind the invitation card fills its space and fades softly into the card */
 @media (max-width:860px), (pointer:coarse){
-  #announce .band{height:auto;aspect-ratio:3/4;max-height:88svh;min-height:62svh}
-  #announce .band .ph-img{inset:0;transform:none!important;background-position:center 45%}
+  #announce .band{height:72vh;height:72svh;min-height:420px;background:url(img/aa.jpeg) center 45%/cover no-repeat}
+  #announce .band .ph-img{display:none}
   #announce .band::after{background:linear-gradient(180deg,var(--ivory) 0%,rgba(251,248,242,0) 12%,rgba(251,248,242,0) 70%,rgba(251,248,242,.7) 88%,var(--ivory) 100%)}
-  #announce .float{margin-top:-14svh}
+  #announce .float{margin-top:-12vh;margin-top:-12svh}
   [data-par]{transform:none!important}
   #date .bgimg,#rsvp .bgimg{inset:0}
   .dress .im{inset:0}
