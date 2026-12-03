@@ -376,6 +376,14 @@ footer{padding-top:calc(var(--fade) + 40px);
   -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.04) calc(var(--fade)*.15),rgba(0,0,0,.15) calc(var(--fade)*.3),rgba(0,0,0,.35) calc(var(--fade)*.45),rgba(0,0,0,.6) calc(var(--fade)*.62),rgba(0,0,0,.85) calc(var(--fade)*.8),#000 var(--fade));mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.04) calc(var(--fade)*.15),rgba(0,0,0,.15) calc(var(--fade)*.3),rgba(0,0,0,.35) calc(var(--fade)*.45),rgba(0,0,0,.6) calc(var(--fade)*.62),rgba(0,0,0,.85) calc(var(--fade)*.8),#000 var(--fade))}
 #details{background:var(--ivory)}
 #story,#timeline{background:var(--ivory)}
+.venue-card{max-width:860px;margin:48px auto 0;text-align:center}
+.venue-card .pics{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.venue-card .pic{height:clamp(200px,32vw,340px)}
+.venue-card .body{padding:34px 28px 38px}
+.venue-card .venue{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,36px);font-weight:500;color:var(--ever);line-height:1.2}
+.venue-card .addr{font-size:19px;margin-top:6px}
+.venue-card .vnote{font-style:italic;color:var(--muted);margin-top:10px;font-size:18px}
+.venue-card .actions{justify-content:center}
 </style>
 </head>
 <body class="locked">
@@ -479,29 +487,20 @@ footer{padding-top:calc(var(--fade) + 40px);
 <!-- 4 · CEREMONY & RECEPTION -->
 <section class="sec" id="details" aria-label="Ceremony and reception">
   <div class="wrap">
-    <div class="kick rv">Where &amp; when</div>
+    <div class="kick rv">The venue</div>
     <h2 class="title rv d1">Ceremony &amp; Reception</h2>
-    <div class="cards">
-      <article class="dcard rv">
-        <div class="pic"><div style="background-image:url(img/a.jpg);background-position:center 60%" data-par="0.08"></div></div>
-        <div class="body">
-          <h3>The Ceremony</h3>
-          <div class="time" data-k="ceremonyTime"></div>
-          <div class="venue" data-k="ceremonyVenue"></div>
-          <div class="addr" data-k="ceremonyAddress"></div>
-          <div class="actions"><a class="btn ghost" target="_blank" rel="noopener" data-map="ceremonyAddress">Directions</a></div>
-        </div>
-      </article>
-      <article class="dcard rv d1">
-        <div class="pic"><div style="background-image:url(img/b.jpg);background-position:center 45%" data-par="0.08"></div></div>
-        <div class="body">
-          <h3>The Reception</h3>
-          <div class="time" data-k="receptionTime"></div>
-          <div class="venue" data-k="receptionVenue"></div>
-          <div class="addr" data-k="receptionAddress"></div>
-          <div class="actions"><a class="btn ghost" target="_blank" rel="noopener" data-map="receptionAddress">Directions</a></div>
-        </div>
-      </article>
+    <article class="dcard venue-card rv">
+      <div class="pics">
+        <div class="pic"><div style="background-image:url(img/a.jpg);background-position:center 60%" data-par="0.06"></div></div>
+        <div class="pic"><div style="background-image:url(img/b.jpg);background-position:center 45%" data-par="0.06"></div></div>
+      </div>
+      <div class="body">
+        <div class="venue" data-k="ceremonyVenue"></div>
+        <div class="addr" data-k="ceremonyAddress"></div>
+        <p class="vnote">Both the ceremony and reception will be held here.</p>
+        <div class="actions"><a class="btn ghost" target="_blank" rel="noopener" data-map="ceremonyAddress">Directions</a></div>
+      </div>
+    </article>
     </div>
   </div>
 </section>
