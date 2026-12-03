@@ -384,6 +384,20 @@ footer{padding-top:calc(var(--fade) + 40px);
 .venue-card .addr{font-size:19px;margin-top:6px}
 .venue-card .vnote{font-style:italic;color:var(--muted);margin-top:10px;font-size:18px}
 .venue-card .actions{justify-content:center}
+.meal-note{font-style:italic;color:var(--muted);font-size:17px;margin:-2px 0 12px}
+.meal-row{padding:14px 0;border-top:1px solid rgba(125,142,112,.25)}
+.meal-row:first-child{border-top:none;padding-top:4px}
+.meal-who{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.meal-who b{font-family:'Montserrat',sans-serif;font-weight:400;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage-d);white-space:nowrap}
+.meal-who input{flex:1;min-width:0;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:none;border-bottom:1px solid rgba(125,142,112,.5);padding:4px 2px;outline:none}
+.meal-who input:focus{border-color:var(--ever)}
+.meal-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meal-opts label{margin:0;cursor:pointer}
+.meal-opts input{position:absolute;opacity:0}
+.meal-opts span{display:block;text-align:center;padding:12px 4px;border:1px solid rgba(125,142,112,.5);font-family:'Montserrat',sans-serif;font-weight:300;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);transition:all .3s}
+.meal-opts input:checked+span{background:var(--ever);border-color:var(--ever);color:var(--white)}
+.meal-opts input:focus-visible+span{outline:2px solid var(--champ);outline-offset:2px}
+.meal-row.missing .meal-opts span{border-color:#c98a86}
 </style>
 </head>
 <body class="locked">
@@ -568,6 +582,10 @@ footer{padding-top:calc(var(--fade) + 40px);
         <div class="field" id="guestField"><span class="lab">Number of guests (including you)</span>
           <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer guests">−</button><output id="g-count">1</output><button type="button" data-step="1" aria-label="More guests">+</button></div>
         </div>
+        <div class="field" id="mealField"><span class="lab">Dinner selection</span>
+          <p class="meal-note">Please choose an entrée for each guest.</p>
+          <div id="mealRows"></div>
+        </div>
         <div class="field" id="dietField"><span class="lab">Dietary restrictions or allergies</span>
           <div class="diet" id="dietOpts"></div>
           <input type="text" id="g-diet" name="diet" placeholder="Other (please specify)" style="margin-top:10px">
@@ -657,6 +675,7 @@ const INVITE = {
   ],
   rsvpBy: "December 19, 2026",
   maxGuests: 4,
+  meals: ["Beef","Salmon","Chicken"],   // dinner choices on the RSVP form
   // RSVP delivery
   rsvpPhones: ["+15759140095","+17135154332"],      // guests can text their reply to either number
   rsvpEmail: "",     // optional: email address for guests replying from a computer
@@ -877,11 +896,23 @@ addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 /* ---------- RSVP: send by text message or Google Form ---------- */
 const form=document.getElementById('rsvpForm'), statusEl=document.getElementById('status');
 let guests=1;
-form.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{guests=Math.min(INVITE.maxGuests,Math.max(1,guests+ +b.dataset.step));document.getElementById('g-count').textContent=guests}));
+function renderMeals(){
+  const box=document.getElementById('mealRows'), keep=[...box.querySelectorAll('.meal-row')].map(r=>({n:(r.querySelector('.meal-who input')||{}).value||'',m:(r.querySelector('.meal-opts input:checked')||{}).value||''}));
+  let h='';
+  for(let i=0;i<guests;i++){
+    const k=keep[i]||{n:'',m:''};
+    h+=`<div class="meal-row" data-i="${i}"><div class="meal-who"><b>${i===0?'You':'Guest '+(i+1)}</b>${i===0?'':`<input type="text" placeholder="Guest's name" value="${esc(k.n)}" aria-label="Guest ${i+1} name">`}</div>
+      <div class="meal-opts" role="radiogroup" aria-label="${i===0?'Your':'Guest '+(i+1)} dinner choice">${INVITE.meals.map(m=>`<label><input type="radio" name="meal${i}" value="${esc(m)}" ${k.m===m?'checked':''}><span>${esc(m)}</span></label>`).join('')}</div></div>`;
+  }
+  box.innerHTML=h;
+}
+renderMeals();
+document.getElementById('mealRows').addEventListener('change',e=>{const r=e.target.closest('.meal-row');if(r)r.classList.remove('missing')});
+form.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{guests=Math.min(INVITE.maxGuests,Math.max(1,guests+ +b.dataset.step));renderMeals();document.getElementById('g-count').textContent=guests}));
 const DIET=["None","Vegetarian","Vegan","Gluten-free","Dairy-free","Nut allergy","Shellfish allergy"];
 document.getElementById('dietOpts').innerHTML=DIET.map(d=>`<label><input type="checkbox" value="${d}">${d}</label>`).join('');
 document.getElementById('dietOpts').addEventListener('change',e=>{const none=e.target.value==='None';if(e.target.checked)document.querySelectorAll('#dietOpts input').forEach(i=>{if(none?i.value!=='None':i.value==='None')i.checked=false})});
-form.addEventListener('change',e=>{if(e.target.name==='attending'){const no=e.target.value==='no';document.getElementById('guestField').style.display=no?'none':'';document.getElementById('dietField').style.display=no?'none':''}});
+form.addEventListener('change',e=>{if(e.target.name==='attending'){const no=e.target.value==='no';document.getElementById('guestField').style.display=no?'none':'';document.getElementById('mealField').style.display=no?'none':'';document.getElementById('dietField').style.display=no?'none':''}});
 document.getElementById('copyBtn').addEventListener('click',async()=>{const b=document.getElementById('copyBtn');
   try{await navigator.clipboard.writeText(document.getElementById('replyText').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text above to copy'}});
 document.getElementById('editBtn').addEventListener('click',()=>{form.style.display='';document.getElementById('done').style.display='none';document.querySelector('.rsvp-card').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
@@ -891,9 +922,17 @@ form.addEventListener('submit',e=>{
   if(!name){statusEl.className='status err';statusEl.textContent='Please enter your name.';form.name.focus();return}
   if(!att){statusEl.className='status err';statusEl.textContent='Please let us know whether you can attend.';return}
   const yes=att==='yes', n=yes?guests:0, reply=yes?'Joyfully accepts':'Regretfully declines';
+  const mealRows=[...document.querySelectorAll('#mealRows .meal-row')], meals=[];
+  if(att==='yes'){
+    let missing=null;
+    mealRows.forEach((r,i)=>{const m=(r.querySelector('.meal-opts input:checked')||{}).value;
+      const who=i===0?name.split(' ')[0]:((r.querySelector('.meal-who input')||{}).value.trim()||'Guest '+(i+1));
+      if(!m){r.classList.add('missing');missing=missing||r}else meals.push(`${who} – ${m}`)});
+    if(missing){statusEl.className='status err';statusEl.textContent='Please choose a dinner for each guest.';missing.scrollIntoView({behavior:'smooth',block:'center'});return}
+  }
   const diet=[...document.querySelectorAll('#dietOpts input:checked')].map(i=>i.value), other=document.getElementById('g-diet').value.trim();
   if(other) diet.push(other);
-  const text=`RSVP for Argee & Jeff's wedding\nName: ${name}\nReply: ${reply}\nGuests: ${n}`+(yes&&diet.length?`\nDietary: ${diet.join(', ')}`:'')+(msg?`\nMessage: ${msg}`:'');
+  const text=`RSVP for Argee & Jeff's wedding\nName: ${name}\nReply: ${reply}\nGuests: ${n}`+(yes&&meals.length?`\nDinner:\n${meals.map(x=>'  • '+x).join('\n')}`:'')+(yes&&diet.length?`\nDietary: ${diet.join(', ')}`:'')+(msg?`\nMessage: ${msg}`:'');
   // text message
   const nice=p=>p.replace(/^\+1/,'').replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
   const phones=(INVITE.rsvpPhones||[]).map(p=>p.replace(/[^\d+]/g,'')).filter(Boolean);
