@@ -619,6 +619,7 @@ const INVITE = {
   names: "Argee & Jeff",
   date: "2027-02-06T11:00:00-06:00",    // ceremony start, Austin time (CST)
   timeZone: "America/Chicago",
+  inviteTime: "10:30 AM",                // time printed on the "With full hearts" card
   arrival: "2027-02-06T10:30:00-06:00",   // calendar event start
   ends: "2027-02-06T15:00:00-06:00",      // calendar event end
   fullName1: "Argee Escalona",
@@ -671,7 +672,7 @@ const derived = {
   dateLong: D.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:INVITE.timeZone}),
   weekday: D.toLocaleDateString('en-US',{weekday:'long',timeZone:INVITE.timeZone}),
   dateFull: D.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:INVITE.timeZone}),
-  timeText: 'at '+D.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:INVITE.timeZone})
+  timeText: 'at '+INVITE.inviteTime
 };
 const isPh = v => typeof v==='string' && /\[.*\]/.test(v);
 document.querySelectorAll('[data-k]').forEach(el=>{
@@ -774,22 +775,25 @@ async function openEnvelope(){
   await wait(2100);                              // card has risen: let guests read the names
   await wait(1000); openInvitation();            // then continue automatically to the curtains
 }
-document.getElementById('seal').addEventListener('click',openEnvelope);
+document.getElementById('seal').addEventListener('click',()=>{tryMusic();openEnvelope();});
 
 /* ---------- music: plays on load if the browser allows, otherwise on the first tap ---------- */
 const music=document.getElementById('music'), musicBtn=document.getElementById('musicBtn');
 let musicStarted=false;
 function fadeIn(){
+  if(music.volume!==0){ musicStarted=true; musicBtn.classList.add('show'); return; }   // iPhone: volume is controlled by the phone
   musicStarted=true; musicBtn.classList.add('show');
   let v=0; const fade=setInterval(()=>{ v=Math.min(.6,v+.03); music.volume=v; if(v>=.6) clearInterval(fade); },150);
 }
 function tryMusic(){
   if(musicStarted) return;
-  music.volume=0;
-  music.play().then(fadeIn).catch(()=>{});
+  const p=music.play();                       // must run inside the tap itself for iPhone/Safari
+  if(p&&p.then) p.then(()=>{ if(!musicStarted){ music.volume=0; fadeIn(); stopListening(); } }).catch(()=>{});
 }
-tryMusic();
-['pointerdown','touchstart','keydown'].forEach(ev=>addEventListener(ev,tryMusic,{once:true,passive:true}));
+const START_EVENTS=['click','touchend','keydown'];   // iPhone only allows sound on click/touchend, not touchstart
+function stopListening(){ START_EVENTS.forEach(ev=>removeEventListener(ev,tryMusic,true)); }
+START_EVENTS.forEach(ev=>addEventListener(ev,tryMusic,true));   // keep trying on every tap until it plays
+music.load();
 musicBtn.addEventListener('click',e=>{
   e.stopPropagation();
   if(music.paused){ music.play(); musicBtn.classList.remove('off'); musicBtn.setAttribute('aria-label','Pause music'); }
