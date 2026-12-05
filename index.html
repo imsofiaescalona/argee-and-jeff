@@ -409,6 +409,19 @@ footer{padding-top:calc(var(--fade) + 40px);
   .dress .im{inset:0}
   .dcard .pic div{inset:0}
 }
+
+/* ===== continuous blends: photos melt into the ivory page instead of ending in hard lines ===== */
+#hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,248,242,0) 0%,rgba(251,248,242,.35) 45%,rgba(251,248,242,.8) 78%,var(--ivory) 100%)}
+#hero .cue{color:var(--ever-d);text-shadow:none}
+#hero .cue i{background:linear-gradient(var(--ever-d),transparent)}
+.tl-stage{box-shadow:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+@media (max-width:860px), (pointer:coarse){
+  #announce .band::after{background:linear-gradient(180deg,var(--ivory) 0%,rgba(251,248,242,.6) 6%,rgba(251,248,242,0) 18%,rgba(251,248,242,0) 62%,rgba(251,248,242,.55) 80%,rgba(251,248,242,.9) 92%,var(--ivory) 100%)}
+  #announce .float{margin-top:-6vh;margin-top:-6svh}
+}
 </style>
 </head>
 <body class="locked">
@@ -668,10 +681,10 @@ const INVITE = {
   story: "What began as a chance meeting quickly became something special, and ever since, life together has been one adventure after another.",
   gallery: [                             // first image is the large one; add your own photos to img/ and list them here
     {src:"img/c.jpeg", alt:"Argee and Jeff under the trees",           pos:"center 30%"},
-    {src:"img/d.jpeg", alt:"Argee and Jeff being silly together",      pos:"center 45%"},
+    {src:"img/d.jpeg", alt:"Argee and Jeff being silly together",      pos:"center 15%"},
     {src:"img/e.jpeg", alt:"Argee and Jeff at the balloon fiesta",     pos:"center 40%"},
     {src:"img/f.jpeg", alt:"Argee and Jeff in a warm hug",             pos:"center 40%"},
-    {src:"img/g.jpeg", alt:"Argee and Jeff dressed up for a night out", pos:"center 12%"}
+    {src:"img/g.jpeg", alt:"Argee and Jeff by the sea arch", pos:"center 62%"}
   ],
   dressTitle: "Cocktail Attire",
   dressCode: "Indoor country club celebration",
