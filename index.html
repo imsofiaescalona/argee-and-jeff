@@ -230,7 +230,7 @@ h2.title{font-family:'Great Vibes';font-weight:400;font-size:clamp(46px,9vw,78px
 @media (max-width:800px){.info-grid{grid-template-columns:1fr}}
 .dress{position:relative;min-height:440px;overflow:hidden;color:var(--white);display:flex;align-items:flex-end}
 .dress .im{position:absolute;inset:-8% 0;background:url(img/bb.jpg) center/cover;will-change:transform}
-.dress::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(24,38,30,.88))}
+.dress::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,38,30,.42) 0%,rgba(24,38,30,.6) 40%,rgba(24,38,30,.9) 100%)}
 .dress .c{position:relative;z-index:2;padding:34px}
 .dress h3{font-family:'Great Vibes';font-weight:400;font-size:52px;line-height:1.25}
 .dress .code{font-family:'Montserrat';letter-spacing:.24em;text-transform:uppercase;font-size:13px;color:var(--champ-l);margin:8px 0 10px}
@@ -422,6 +422,10 @@ footer{padding-top:calc(var(--fade) + 40px);
   #announce .band::after{background:linear-gradient(180deg,var(--ivory) 0%,rgba(251,248,242,.6) 6%,rgba(251,248,242,0) 18%,rgba(251,248,242,0) 62%,rgba(251,248,242,.55) 80%,rgba(251,248,242,.9) 92%,var(--ivory) 100%)}
   #announce .float{margin-top:-6vh;margin-top:-6svh}
 }
+.attire{display:grid;gap:10px;margin:14px 0 16px;padding:14px 0;border-top:1px solid rgba(231,214,182,.4);border-bottom:1px solid rgba(231,214,182,.4)}
+.attire div{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:baseline}
+.attire span{font-family:'Montserrat',sans-serif;font-weight:400;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--champ-l)}
+.attire b{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:21px;line-height:1.3;color:#fff}
 </style>
 </head>
 <body class="locked">
@@ -576,8 +580,11 @@ footer{padding-top:calc(var(--fade) + 40px);
       <div class="dress rv"><div class="im" data-par="0.1"></div>
         <div class="c">
           <div class="kick" style="color:#fff;font-weight:400;text-shadow:0 1px 6px rgba(20,30,22,.6)">Dress code</div>
-          <h3 data-k="dressTitle"></h3>
           <div class="code" data-k="dressCode"></div>
+          <div class="attire">
+            <div><span>Women</span><b data-k="dressWomen"></b></div>
+            <div><span>Men</span><b data-k="dressMen"></b></div>
+          </div>
           <p data-k="dressNote"></p>
           <div class="swatches" id="swatches" aria-label="Suggested colours"></div>
         </div>
@@ -623,16 +630,16 @@ footer{padding-top:calc(var(--fade) + 40px);
         <p class="lead" id="doneMsg"></p>
         <div class="send-row" id="phoneRow">
           <span id="smsBtns" style="display:contents"></span>
-          <a class="btn ghost formBtn" target="_blank" rel="noopener">Send with our RSVP form</a>
-          <a class="btn ghost mailBtn">Send by email</a>
         </div>
         <div id="deskNote" style="display:none;margin-top:14px">
-          <p class="desk-step">On a computer? The easiest way is our RSVP form:</p>
-          <div class="send-row" style="margin-top:12px"><a class="btn formBtn" target="_blank" rel="noopener">Send with our RSVP form</a><a class="btn ghost mailBtn">Send by email</a></div>
-          <p class="desk-step" style="margin-top:26px">Or copy your reply below and text it to:</p>
-          <div class="phones" id="phoneList"></div>
+          <p class="desk-step">Tap below to email your reply to us. It's already written for you, just press send.</p>
+          <div class="send-row" style="margin-top:14px"><a class="btn mailBtn" id="mailMain">Send by email</a></div>
+          <p class="desk-step" id="copiedNote" style="margin-top:10px;font-size:15px;visibility:hidden">Your reply has also been copied, so you can paste it if needed.</p>
+          <p class="desk-step" style="margin-top:22px">No email app opened? Copy your reply and send it to:</p>
+          <div class="phones"><b id="mailTo"></b></div>
           <pre id="replyText" style="white-space:pre-wrap;text-align:left;font:inherit;font-size:17px;background:rgba(231,214,182,.18);border:1px dashed var(--champ);padding:12px 14px;margin:6px 0 12px"></pre>
           <button class="btn ghost" id="copyBtn" type="button">Copy my reply</button>
+          <p class="desk-step" style="margin-top:22px;font-size:16px">Or text it to <span id="phoneList" style="color:var(--ever)"></span></p>
         </div>
         <button class="btn ghost" id="editBtn" type="button" style="margin-top:18px">Change my reply</button>
       </div>
@@ -688,6 +695,8 @@ const INVITE = {
   ],
   dressTitle: "Cocktail Attire",
   dressCode: "Indoor country club celebration",
+  dressWomen: "Cocktail Attire",
+  dressMen: "Dress pants and suit (Black tie optional)",
   dressNote: "Guests are welcome to wear soft winter tones: ivory, mauve, sage or evergreen.",
   palette: ["#fbf8f2","#d8bcc8","#a7b598","#2e4537","#c9ab7c"],
   faq: [
@@ -701,8 +710,9 @@ const INVITE = {
   meals: ["Beef","Salmon","Chicken"],   // dinner choices on the RSVP form
   // RSVP delivery
   rsvpPhones: ["+15759140095","+17135154332"],      // guests can text their reply to either number
-  rsvpEmail: "",     // optional: email address for guests replying from a computer
-  rsvpFormLink: "https://forms.gle/Daquo17vcBhERKCQ6"   // Google Form
+  rsvpEmail: "geee.1908@gmail.com",      // computer guests email their RSVP here
+  rsvpCc: "sgescalona@yahoo.com",          // copied on every emailed RSVP
+  rsvpFormLink: ""   // Google Form
 };
 
 /* ---------- fill content ---------- */
@@ -938,6 +948,10 @@ const DIET=["None","Vegetarian","Vegan","Gluten-free","Dairy-free","Nut allergy"
 document.getElementById('dietOpts').innerHTML=DIET.map(d=>`<label><input type="checkbox" value="${d}">${d}</label>`).join('');
 document.getElementById('dietOpts').addEventListener('change',e=>{const none=e.target.value==='None';if(e.target.checked)document.querySelectorAll('#dietOpts input').forEach(i=>{if(none?i.value!=='None':i.value==='None')i.checked=false})});
 form.addEventListener('change',e=>{if(e.target.name==='attending'){const no=e.target.value==='no';document.getElementById('guestField').style.display=no?'none':'';document.getElementById('mealField').style.display=no?'none':'';document.getElementById('dietField').style.display=no?'none':''}});
+document.getElementById('mailMain').addEventListener('click',()=>{
+  const t=document.getElementById('replyText').textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>{document.getElementById('copiedNote').style.visibility='visible'}).catch(()=>{});
+});
 document.getElementById('copyBtn').addEventListener('click',async()=>{const b=document.getElementById('copyBtn');
   try{await navigator.clipboard.writeText(document.getElementById('replyText').textContent);b.textContent='Copied ✓'}catch{b.textContent='Select the text above to copy'}});
 document.getElementById('editBtn').addEventListener('click',()=>{form.style.display='';document.getElementById('done').style.display='none';document.querySelector('.rsvp-card').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
@@ -964,12 +978,15 @@ form.addEventListener('submit',e=>{
   // computer vs phone: phones get the text button first; computers also get copy + email
   const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
   document.getElementById('deskNote').style.display=isPhone?'none':'';
-  document.getElementById('phoneList').innerHTML=phones.map(p=>`<b>${nice(p)}</b>`).join('');
-  document.getElementById('phoneRow').style.display=isPhone||phones.length&&/Mac/.test(navigator.platform)?'':'none';
+  document.getElementById('phoneList').textContent=phones.map(nice).join(' or ');
+  const isMac=!isPhone&&/Mac/.test(navigator.platform);
+  document.getElementById('phoneRow').style.display=(isPhone||isMac)&&phones.length?'':'none';   // phones + Macs can text; all computers also get email
   const canText=isPhone||/Mac/.test(navigator.platform);                                // Macs can text via Messages
   document.getElementById('smsBtns').innerHTML=canText?phones.map(p=>`<a class="btn" href="sms:${p}?&body=${encodeURIComponent(text)}">Text ${nice(p)}</a>`).join(''):'';
   document.getElementById('replyText').textContent=text;
-  document.querySelectorAll('.mailBtn').forEach(m=>{if(INVITE.rsvpEmail){m.href=`mailto:${INVITE.rsvpEmail}?subject=${encodeURIComponent('RSVP – '+name)}&body=${encodeURIComponent(text)}`;m.style.display=''}else m.style.display='none'});
+  const mailHref=`mailto:${INVITE.rsvpEmail}?cc=${encodeURIComponent(INVITE.rsvpCc||'')}&subject=${encodeURIComponent("RSVP – Argee & Jeff's Wedding – "+name)}&body=${encodeURIComponent(text)}`;
+  document.querySelectorAll('.mailBtn').forEach(m=>{if(INVITE.rsvpEmail){m.href=mailHref;m.style.display=''}else m.style.display='none'});
+  document.getElementById('mailTo').textContent=INVITE.rsvpEmail;
   // google form
   const furl=INVITE.rsvpFormLink?INVITE.rsvpFormLink.replace('{name}',encodeURIComponent(name)).replace('{attending}',encodeURIComponent(reply))
       .replace('{guests}',encodeURIComponent(n)).replace('{message}',encodeURIComponent(msg)).replace('{diet}',encodeURIComponent(diet.join(', '))):'';
